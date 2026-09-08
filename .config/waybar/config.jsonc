@@ -226,7 +226,7 @@
     "custom/monitor-off": {
         "format": "󰤄",
         "tooltip": false,
-        "on-click": "hyprctl dispatch dpms off"
+        "on-click": "monitor off"
     },
     "custom/reboot": {
         "format": "󰜉",
