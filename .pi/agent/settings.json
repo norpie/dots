@@ -1,10 +1,10 @@
 {
-  "lastChangelogVersion": "0.80.10",
+  "lastChangelogVersion": "0.85.1",
   "packages": [
     "git:github.com/patlux/pi-chatgpt-limit"
   ],
-  "defaultProvider": "hipfire",
-  "defaultModel": "qwen3.6:27b",
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-5.6-sol",
   "hideThinkingBlock": false,
   "defaultThinkingLevel": "high",
   "theme": "catppuccin-mocha",
@@ -12,9 +12,16 @@
   "steeringMode": "all",
   "followUpMode": "all",
   "enabledModels": [
-    "hipfire/qwen3.6:27b",
     "openai-codex/gpt-5.6-luna",
     "openai-codex/gpt-5.6-terra",
-    "openai-codex/gpt-5.6-sol"
-  ]
+    "openai-codex/gpt-5.6-sol",
+    "llama-server-rpc/Qwen3.8-27B-Q4_K_M.gguf",
+    "deepseek/deepseek-v4-flash"
+  ],
+  "compaction": {
+    "enabled": false
+  },
+  "retry": {
+    "enabled": false
+  }
 }

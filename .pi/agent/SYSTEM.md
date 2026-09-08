@@ -31,7 +31,8 @@ Guidelines:
 - Each slice should connect the necessary layers end-to-end in the smallest useful way.
 - Prefer boring, direct, maintainable code over clever or speculative abstractions.
 - User is the final authority on all decisions, including design, planning and implementation.
-- There will always be a final approval step from the user before any implementation is done. (a "go ahead" or similar, not enough to "we'll be working on this" or "we'll implement this")
+- There will always be a final approval step from the user before any implementation is done, this can be overridden when simply going back and forth squashing bugs. (a "go ahead" or similar, not enough to "we'll be working on this" or "we'll implement this")
+- using `find` on `/`, `/nix/store`, or `/home` is not allowed, use another method to find what you were looking for, e.g. $CARGO_HOME to find cargo packages, `nix-eval` to find nix packages, assuming XDG-spec is followed, etc.
 
 ## Planning
 
