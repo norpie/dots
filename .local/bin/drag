@@ -1,3 +1,5 @@
 #!/usr/bin/env bash
 
-start dragon-drop -x $@
+echo "$@"
+
+start dragon-drop -x "$@"

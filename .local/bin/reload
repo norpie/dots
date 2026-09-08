@@ -12,21 +12,22 @@ fi
 
 case "$program" in
   "waybar")
-      pkill waybar; hyprctl dispatch exec waybar
+      pkill waybar
+      hyprctl dispatch 'hl.dsp.exec_cmd("waybar")'
     ;;
   "hyprland")
       hyprctl reload
     ;;
   "hyprlock")
-      hyprctl --instance 0 'keyword misc:allow_session_lock_restore 1' &&
-          hyprctl --instance 0 'dispatch exec hyprlock'
+      hyprctl eval 'hl.config({ misc = { allow_session_lock_restore = true } })' &&
+          hyprctl dispatch 'hl.dsp.exec_cmd("hyprlock")'
+    ;;
+  "hyprsunset")
+      pkill hyprsunset
+      hyprctl dispatch 'hl.dsp.exec_cmd("hyprsunset")'
     ;;
   "hyprland-plugins")
-      grep '^exec-once=hyprctl plugin load ' ~/.config/hypr/hyprland.conf | \
-          sed 's/^exec-once=//' | \
-          while read -r cmd; do
-              eval "$cmd"
-          done
+      echo "No Hyprland plugins are enabled."
     ;;
   *)
     echo "Unsupported program: $program"

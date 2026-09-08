@@ -1,35 +1,101 @@
 #!/usr/bin/env bash
 
 # Hyprland monitor management script
-# Adapted from monitor-xorg to use hyprctl commands
 
-# $0
-[[ $# -eq 0 ]] && echo "Usage: $(basename $0) [blanking off|on]|[off|on]|[brightness 0-1]|[state]|[layout desktop|desktop-gaming|laptop|vm|default]" && exit
+[[ $# -eq 0 ]] && echo "Usage: $(basename "$0") [blanking off|on]|[off|on]|[brightness 0-1]|[bluelight 0-1]|[state]|[layout desktop|desktop-gaming|laptop|vm|default]" && exit
 
 if [[ $1 == "blanking" ]]; then
     if [[ $2 == "on" ]]; then
         # Enable screensaver/idle (no direct equivalent, using dpms timeout)
-        hyprctl keyword misc:disable_hyprland_logo false
+        hyprctl eval 'hl.config({ misc = { disable_hyprland_logo = false } })'
         echo "blanking: on (Note: Hyprland handles idle differently than X11)"
     elif [[ $2 == "off" ]]; then
         # Disable screensaver/idle
-        hyprctl keyword misc:disable_hyprland_logo true
+        hyprctl eval 'hl.config({ misc = { disable_hyprland_logo = true } })'
         echo "blanking: off"
     fi
     exit
 fi
 
-[[ $1 == "off" ]] && hyprctl dispatch dpms off && exit
-[[ $1 == "on" ]] && hyprctl dispatch dpms on && exit
+if [[ $1 == "off" ]]; then
+    hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })' || exit 1
+    exit 0
+fi
+
+if [[ $1 == "on" ]]; then
+    hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' || exit 1
+    exit 0
+fi
 
 # $0 brightness $2
 if [[ $1 == "brightness" ]]; then
-    # Get all monitors and set brightness
-    hyprctl monitors -j | jq -r '.[].name' | while read monitor; do
-        # Note: Hyprland doesn't have direct brightness control like xrandr
-        # You might need to use brightnessctl or similar for actual brightness
-        echo "Setting brightness for $monitor (Note: Use brightnessctl for actual brightness control)"
-    done
+    if [[ -z $2 ]]; then
+        echo "Usage: $(basename "$0") brightness 0-1" >&2
+        exit 1
+    fi
+
+    # Validate input is a number in the 0-1 range
+    if ! awk "BEGIN { exit !($2 >= 0 && $2 <= 1) }" 2>/dev/null; then
+        echo "brightness must be a number between 0 and 1" >&2
+        exit 1
+    fi
+
+    # Convert 0-1 brightness to hyprsunset gamma percentage (0-100)
+    percent=$(awk "BEGIN { printf \"%d\", $2 * 100 }")
+
+    # Set gamma via the running hyprsunset daemon; if it isn't running,
+    # start it with the requested gamma.
+    if hyprctl hyprsunset gamma "$percent" &>/dev/null; then
+        echo "Set brightness (hyprsunset gamma) to ${percent}%"
+    else
+        hyprsunset -g "$percent" &>/dev/null &
+        disown
+        echo "Started hyprsunset with brightness (gamma) ${percent}%"
+    fi
+    exit
+fi
+
+# $0 bluelight $2
+# 1 = default (no reduction, 6000K), 0 = maximum reduction (warmest, 1000K)
+if [[ $1 == "bluelight" ]]; then
+    # No arg: toggle between default (6000K) and 0.35 (2750K).
+    # A stopped daemon means no filter, i.e. effectively 6000K -> reduce.
+    if [[ -z $2 ]]; then
+        reduced=$(awk "BEGIN { printf \"%d\", 1000 + 0.35 * 5000 }")
+        current=$(hyprctl hyprsunset temperature 2>/dev/null)
+        if [[ $current == "6000" || -z $current ]]; then
+            target=$reduced
+        else
+            target=6000
+        fi
+        if hyprctl hyprsunset temperature "$target" &>/dev/null; then
+            echo "Set bluelight (hyprsunset temperature) to ${target}K"
+        else
+            hyprsunset -t "$target" &>/dev/null &
+            disown
+            echo "Started hyprsunset with bluelight (temperature) ${target}K"
+        fi
+        exit
+    fi
+
+    # Validate input is a number in the 0-1 range
+    if ! awk "BEGIN { exit !($2 >= 0 && $2 <= 1) }" 2>/dev/null; then
+        echo "bluelight must be a number between 0 and 1" >&2
+        exit 1
+    fi
+
+    # Map 0-1 to hyprsunset temperature: 0 -> 1000K (warmest), 1 -> 6000K (default)
+    temp=$(awk "BEGIN { printf \"%d\", 1000 + $2 * 5000 }")
+
+    # Set temperature via the running hyprsunset daemon; if it isn't running,
+    # start it with the requested temperature.
+    if hyprctl hyprsunset temperature "$temp" &>/dev/null; then
+        echo "Set bluelight (hyprsunset temperature) to ${temp}K"
+    else
+        hyprsunset -t "$temp" &>/dev/null &
+        disown
+        echo "Started hyprsunset with bluelight (temperature) ${temp}K"
+    fi
     exit
 fi
 
@@ -43,46 +109,40 @@ fi
 if [[ $1 == "layout" ]]; then
     case $2 in
         "desktop-gaming")
-            # Desktop gaming layout with custom resolution for primary monitor
-            hyprctl keyword monitor "DP-2,1920x1080@60,0x0,1"
-            hyprctl keyword monitor "DP-1,1280x1024@165,1920x0,1"
-            hyprctl keyword monitor "DP-3,1920x1080@60,3200x0,1"
+            hyprctl eval 'hl.monitor({ output = "DP-2", mode = "1920x1080@60", position = "0x0", scale = 1 })'
+            hyprctl eval 'hl.monitor({ output = "DP-1", mode = "1280x1024@165", position = "1920x0", scale = 1 })'
+            hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "3200x0", scale = 1 })'
             echo "Set desktop-gaming layout"
             ;;
         "desktop")
-            # Standard desktop layout
-            hyprctl keyword monitor "DP-2,1920x1080@60,0x0,1"
-            hyprctl keyword monitor "DP-1,1920x1080@165,1920x0,1"
-            hyprctl keyword monitor "DP-3,1920x1080@60,3840x0,1"
+            hyprctl eval 'hl.monitor({ output = "DP-2", mode = "1920x1080@60", position = "0x0", scale = 1 })'
+            hyprctl eval 'hl.monitor({ output = "DP-1", mode = "1920x1080@165", position = "1920x0", scale = 1 })'
+            hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "3840x0", scale = 1 })'
             echo "Set desktop layout"
             ;;
         "laptop")
-            # Laptop layout - single monitor
-            hyprctl keyword monitor "eDP-1,preferred,auto,1"
-            # Disable external monitors if any
-            hyprctl keyword monitor "HDMI-A-1,disable"
+            hyprctl eval 'hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1 })'
+            hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "disable" })'
             echo "Set laptop layout"
             ;;
         "vm")
-            # VM layout - virtual display
-            hyprctl keyword monitor "Virtual-1,1920x1080@60,auto,1"
+            hyprctl eval 'hl.monitor({ output = "Virtual-1", mode = "1920x1080@60", position = "auto", scale = 1 })'
             echo "Set vm layout"
             ;;
         "default")
-            # Auto-detect layout based on hostname
             case $(hostname) in
                 "jupiter")
-                    $0 layout desktop
+                    "$0" layout desktop
                     ;;
                 "venus"|"mars")
-                    $0 layout laptop
+                    "$0" layout laptop
                     ;;
                 "vm")
-                    $0 layout vm
+                    "$0" layout vm
                     ;;
                 *)
                     echo "Unknown hostname: $(hostname), using preferred resolution"
-                    hyprctl keyword monitor ",preferred,auto,auto"
+                    hyprctl eval 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })'
                     ;;
             esac
             ;;
@@ -96,4 +156,4 @@ if [[ $1 == "layout" ]]; then
 fi
 
 echo "Unknown command: $1"
-echo "Usage: $(basename $0) [blanking off|on]|[off|on]|[brightness 0-1]|[state]|[layout desktop|desktop-gaming|laptop]"
+echo "Usage: $(basename "$0") [blanking off|on]|[off|on]|[brightness 0-1]|[bluelight 0-1]|[state]|[layout desktop|desktop-gaming|laptop|vm|default]"

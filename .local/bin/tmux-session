@@ -3,24 +3,48 @@
 # File to store long-running session names
 LONG_RUNNING_FILE="$HOME/.config/tmux/long-running-sessions"
 
-# List all existing sessions, filtering out AI sessions
-all_sessions=$(tmux ls 2>/dev/null | cut -d: -f1 | grep -v "^__ai_.*__$")
+# Build the session list in tmux's display order, filtering out hidden sessions.
+mapfile -t all_sessions < <(tmux list-sessions -F '#{session_name}' 2>/dev/null)
 
-# Filter out long-running sessions
-sessions=""
-for session in $all_sessions; do
-    # Check if session is in long-running list
-    if [[ -f "$LONG_RUNNING_FILE" ]] && grep -q "^$session$" "$LONG_RUNNING_FILE"; then
-        continue  # Skip long-running sessions
+sessions=()
+for session in "${all_sessions[@]}"; do
+    if [[ "$session" == __ai_*__ ]]; then
+        continue
     fi
-    sessions+="$session"$'\n'
+
+    if [[ -f "$LONG_RUNNING_FILE" ]] && grep -Fqx -- "$session" "$LONG_RUNNING_FILE"; then
+        continue
+    fi
+
+    sessions+=("$session")
 done
 
-# Remove trailing newline
-sessions=$(echo -n "$sessions")
+if [[ "${1:-}" == "--next" ]]; then
+    if (( ${#sessions[@]} == 0 )); then
+        tmux display-message "No visible tmux sessions"
+        exit 0
+    fi
+
+    if [[ -n "${TMUX_PANE:-}" ]]; then
+        current_session=$(tmux display-message -p -t "$TMUX_PANE" '#{session_name}')
+    else
+        current_session=$(tmux display-message -p '#{session_name}')
+    fi
+
+    next_index=0
+    for i in "${!sessions[@]}"; do
+        if [[ "${sessions[$i]}" == "$current_session" ]]; then
+            next_index=$(( (i + 1) % ${#sessions[@]} ))
+            break
+        fi
+    done
+
+    tmux switch-client -t "=${sessions[$next_index]}"
+    exit $?
+fi
 
 # Use fzf to select or enter a session name and capture the output
-output=$(echo "$sessions" | fzf --query="$1" --preview "tmux capture-pane -e -p -t '{}:' | tail -n39" --prompt="Select or create session: " --print-query)
+output=$(printf '%s\n' "${sessions[@]}" | fzf --query="${1:-}" --preview "tmux capture-pane -e -p -t '{}:' | tail -n39" --prompt="Select or create session: " --print-query)
 
 if [ -z "$output" ]; then
     echo "No session selected or entered."
@@ -42,9 +66,7 @@ if [ -z "$selected" ]; then
 fi
 
 # Check if the session exists
-tmux has-session -t "$selected" >/dev/null 2>&1
-
-if [[ $? -ne 0 ]]; then
+if ! tmux has-session -t "=$selected" >/dev/null 2>&1; then
     # If the session does not exist, create it
     tmux new-session -d -s "$selected"
     echo "Created new session: $selected"
@@ -53,8 +75,8 @@ fi
 # Check if we're inside tmux or not and use appropriate command
 if [ -n "$TMUX" ]; then
     # Inside tmux - switch client
-    tmux switch-client -t "$selected"
+    tmux switch-client -t "=$selected"
 else
     # Outside tmux - attach to session
-    tmux a -t "$selected"
+    tmux attach-session -t "=$selected"
 fi
