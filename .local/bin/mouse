@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # File: mouse
-# Description: Wrapper script for sending mouse clicks via hyprctl dispatch.
+# Description: Wrapper script for sending mouse clicks via Hyprland's Lua dispatchers.
 # Usage:
 #   mouse <button>              -- send a single click (down + up)
 #   mouse <button> --down       -- hold the button down
@@ -65,30 +65,44 @@ done
 hold_file="$HOLD_DIR/mouse-$CODE"
 
 send() {
+    local state="$1"
     local target="${WINDOW:-activewindow}"
-    hyprctl dispatch sendshortcut ",mouse:$CODE,$target"
+    local args="mods = \"\", key = $(lua_string "mouse:$CODE"), window = $(lua_string "$target")"
+    if [[ $state == click ]]; then
+        hyprctl dispatch "hl.dsp.send_shortcut({ $args })"
+    else
+        hyprctl dispatch "hl.dsp.send_key_state({ $args, state = $(lua_string "$state") })"
+    fi
 }
 
+lua_string() {
+    local value="$1"
+    value="${value//\\/\\\\}"
+    value="${value//\"/\\\"}"
+    value="${value//$'\n'/\\n}"
+    value="${value//$'\r'/\\r}"
+    value="${value//$'\t'/\\t}"
+    printf '"%s"' "$value"
+}
 
 case "$MODE" in
     click)
-        send
-        send
+        send click
         ;;
     down)
-        send
+        send down || exit 1
         touch "$hold_file"
         ;;
     up)
-        send
+        send up || exit 1
         rm -f "$hold_file"
         ;;
     toggle)
         if [[ -f "$hold_file" ]]; then
-            send
+            send up || exit 1
             rm -f "$hold_file"
         else
-            send
+            send down || exit 1
             touch "$hold_file"
         fi
         ;;

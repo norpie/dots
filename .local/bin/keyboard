@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # File: keyboard
-# Description: Wrapper script for sending key presses via hyprctl dispatch.
+# Description: Wrapper script for sending key presses via Hyprland's Lua dispatchers.
 # Usage:
 #   keyboard <key>                  -- send a single key press (down + up)
 #   keyboard <key> --down           -- hold the key down
@@ -63,12 +63,22 @@ hold_file="$HOLD_DIR/key-${MOD:+${MOD}-}${SAFE_KEY}"
 send() {
     local state="$1"
     local target="${WINDOW:-activewindow}"
-    hyprctl dispatch sendkeystate "$MOD,$KEY,$state,$target"
+    hyprctl dispatch "hl.dsp.send_key_state({ mods = $(lua_string "$MOD"), key = $(lua_string "$KEY"), state = $(lua_string "$state"), window = $(lua_string "$target") })"
 }
 
 shortcut() {
     local target="${WINDOW:-activewindow}"
-    hyprctl dispatch sendshortcut "$MOD,$KEY,$target"
+    hyprctl dispatch "hl.dsp.send_shortcut({ mods = $(lua_string "$MOD"), key = $(lua_string "$KEY"), window = $(lua_string "$target") })"
+}
+
+lua_string() {
+    local value="$1"
+    value="${value//\\/\\\\}"
+    value="${value//\"/\\\"}"
+    value="${value//$'\n'/\\n}"
+    value="${value//$'\r'/\\r}"
+    value="${value//$'\t'/\\t}"
+    printf '"%s"' "$value"
 }
 
 case "$MODE" in
@@ -76,19 +86,19 @@ case "$MODE" in
         shortcut
         ;;
     down)
-        send down
+        send down || exit 1
         touch "$hold_file"
         ;;
     up)
-        send up
+        send up || exit 1
         rm -f "$hold_file"
         ;;
     toggle)
         if [[ -f "$hold_file" ]]; then
-            send up
+            send up || exit 1
             rm -f "$hold_file"
         else
-            send down
+            send down || exit 1
             touch "$hold_file"
         fi
         ;;
