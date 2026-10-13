@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "0.85.1",
+  "lastChangelogVersion": "1.0.3",
   "packages": [
     "git:github.com/patlux/pi-chatgpt-limit"
   ],
@@ -8,20 +8,18 @@
   "hideThinkingBlock": false,
   "defaultThinkingLevel": "high",
   "theme": "catppuccin-mocha",
-  "quietStartup": true,
+  "quietStartup": "header",
   "steeringMode": "all",
   "followUpMode": "all",
   "enabledModels": [
-    "openai-codex/gpt-5.6-luna",
-    "openai-codex/gpt-5.6-terra",
-    "openai-codex/gpt-5.6-sol",
-    "llama-server-rpc/Qwen3.8-27B-Q4_K_M.gguf",
-    "deepseek/deepseek-v4-flash"
+    "llama-server-rpc/Qwen3.8-27B-Q4_K_M.gguf"
   ],
   "compaction": {
-    "enabled": false
+    "enabled": true
   },
   "retry": {
     "enabled": false
-  }
+  },
+  "enableInstallTelemetry": false,
+  "defaultProjectTrust": "always"
 }
