@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Lets Claude Code compact its own session when running inside tmux.
+#   claude-compact request [focus...]  called by the model; queues a /compact
+#   claude-compact stop-hook           Stop hook; types a queued /compact, or arms the idle timer
+#   claude-compact prompt-hook         UserPromptSubmit/SessionEnd hook; cancels the idle timer
+#   claude-compact session-hook        SessionStart(compact) hook; types a follow-up
+#   claude-compact idle-timer          internal; warns, then compacts if still idle
+set -euo pipefail
+
+state_dir="${XDG_RUNTIME_DIR:-/tmp}/claude-compact"
+pane="${TMUX_PANE:-}"
+key="${pane#%}"
+request_file="$state_dir/$key.request"
+pending_file="$state_dir/$key.pending"
+idle_file="$state_dir/$key.idle"
+
+idle_min_tokens="${CLAUDE_COMPACT_IDLE_TOKENS:-150000}"
+idle_warn_after="${CLAUDE_COMPACT_IDLE_WARN:-2700}"
+idle_grace="${CLAUDE_COMPACT_IDLE_GRACE:-300}"
+
+# Runs detached so the hook returns immediately and the TUI can go idle
+# before the keystrokes arrive.
+send_later() {
+  local delay=$1 text=$2
+  setsid bash -c '
+    sleep "$1"
+    # Escape then i puts vim-mode input in INSERT regardless of its current mode.
+    tmux send-keys -t "$0" Escape i
+    tmux send-keys -t "$0" -l "$2"
+    tmux send-keys -t "$0" Enter
+  ' "$pane" "$delay" "$text" </dev/null >/dev/null 2>&1 &
+}
+
+# Tokens in the context window as of the last main-thread API response.
+context_tokens() {
+  tail -n 500 "$1" | jq -s '
+    [.[] | select(.type == "assistant" and .message.usage and (.isSidechain | not))]
+    | last | .message.usage // {}
+    | (.input_tokens // 0) + (.cache_creation_input_tokens // 0)
+      + (.cache_read_input_tokens // 0) + (.output_tokens // 0)'
+}
+
+# The idle file holds the PID of the live timer; a timer whose PID is no
+# longer there has been cancelled or superseded.
+cancel_idle() {
+  [[ -f "$idle_file" ]] || return 0
+  local pid
+  pid=$(<"$idle_file")
+  rm -f "$idle_file"
+  [[ -n "$pid" ]] && kill -- "-$pid" 2>/dev/null || true
+}
+
+still_idle() {
+  [[ "$(cat "$idle_file" 2>/dev/null)" == "$$" ]] &&
+    [[ "$(tmux display -p -t "$pane" '#{pane_current_command}' 2>/dev/null)" == claude ]]
+}
+
+case "${1:-}" in
+  request)
+    shift
+    if [[ -z "$pane" ]]; then
+      echo "Not running inside tmux; cannot self-compact." >&2
+      exit 1
+    fi
+    mkdir -p "$state_dir"
+    printf '%s' "$*" | tr '\n' ' ' > "$request_file"
+    echo "Compaction queued. End your turn now; /compact runs once you stop."
+    ;;
+
+  stop-hook)
+    input=$(cat)
+    [[ -n "$pane" ]] || exit 0
+    cancel_idle
+    if [[ -f "$request_file" ]]; then
+      focus=$(<"$request_file")
+      rm -f "$request_file"
+      printf '%s' "$focus" > "$pending_file"
+      send_later 1.5 "/compact${focus:+ $focus}"
+      exit 0
+    fi
+    transcript=$(jq -r '.transcript_path // empty' <<<"$input")
+    [[ -f "$transcript" ]] || exit 0
+    tokens=$(context_tokens "$transcript")
+    (( tokens > idle_min_tokens )) || exit 0
+    mkdir -p "$state_dir"
+    setsid "${BASH_SOURCE[0]}" idle-timer "$tokens" </dev/null >/dev/null 2>&1 &
+    ;;
+
+  prompt-hook)
+    cat >/dev/null
+    [[ -n "$pane" ]] || exit 0
+    cancel_idle
+    ;;
+
+  idle-timer)
+    tokens=${2:-0}
+    echo "$$" > "$idle_file"
+    sleep "$idle_warn_after"
+    still_idle || exit 0
+    msg="Auto-compacting in $((idle_grace / 60)) min ($((tokens / 1000))k tokens). Send a message to cancel."
+    notify-send "Claude Code" "$msg" --app-name="Claude Code" --urgency=normal || true
+    tmux display-message -t "$pane" -d 15000 "$msg" || true
+    sleep "$idle_grace"
+    still_idle || exit 0
+    rm -f "$idle_file" "$pending_file"
+    send_later 0 "/compact"
+    ;;
+
+  session-hook)
+    cat >/dev/null
+    [[ -n "$pane" && -f "$pending_file" ]] || exit 0
+    focus=$(<"$pending_file")
+    rm -f "$pending_file"
+    echo "You compacted this session yourself via claude-compact.${focus:+ Your focus note was: $focus}"
+    send_later 1.5 "Continue where you left off."
+    ;;
+
+  *)
+    echo "usage: claude-compact request [focus...] | stop-hook | prompt-hook | session-hook" >&2
+    exit 2
+    ;;
+esac

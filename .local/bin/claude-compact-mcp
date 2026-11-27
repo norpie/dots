@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Stdio MCP server exposing a `compact` tool that queues a self-compaction via claude-compact."""
+import json
+import subprocess
+import sys
+
+DESCRIPTION = (
+    "Compact your own conversation context. Call this at a natural break, such as after "
+    "finishing a phase or before starting a large new subtask, when the context is full of "
+    "material you no longer need. After calling it, end your turn immediately: /compact runs "
+    "once you stop, and you then receive a 'Continue where you left off.' message. Don't call "
+    "it mid-step or while waiting on the user."
+)
+
+TOOL = {
+    "name": "compact",
+    "description": DESCRIPTION,
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "focus": {
+                "type": "string",
+                "description": "What the summary must keep: the current goal, decisions made, and next steps.",
+            }
+        },
+        "required": ["focus"],
+    },
+}
+
+
+def send(msg):
+    sys.stdout.write(json.dumps(msg) + "\n")
+    sys.stdout.flush()
+
+
+def call_compact(args):
+    proc = subprocess.run(
+        ["claude-compact", "request", args.get("focus", "")],
+        capture_output=True,
+        text=True,
+    )
+    text = (proc.stdout or proc.stderr).strip()
+    return {"content": [{"type": "text", "text": text}], "isError": proc.returncode != 0}
+
+
+def handle(req):
+    method = req.get("method")
+    params = req.get("params") or {}
+    if method == "initialize":
+        return {
+            "protocolVersion": params.get("protocolVersion", "2025-06-18"),
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "compact", "version": "1.0.0"},
+        }
+    if method == "ping":
+        return {}
+    if method == "tools/list":
+        return {"tools": [TOOL]}
+    if method == "tools/call":
+        if params.get("name") != "compact":
+            raise LookupError(f"unknown tool: {params.get('name')}")
+        return call_compact(params.get("arguments") or {})
+    raise LookupError(f"method not found: {method}")
+
+
+for line in sys.stdin:
+    if not line.strip():
+        continue
+    req = json.loads(line)
+    if "id" not in req:
+        continue
+    try:
+        send({"jsonrpc": "2.0", "id": req["id"], "result": handle(req)})
+    except LookupError as e:
+        send({"jsonrpc": "2.0", "id": req["id"], "error": {"code": -32601, "message": str(e)}})
