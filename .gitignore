@@ -594,7 +594,7 @@ scribe-target
 /.config/Valve
 /.config/dev.slimevr.SlimeVR
 /.config/discordchatexporter
-/.config/hypr
+/.config/hypr/**/*.lua
 /.config/lazygit
 /.config/openxr/1
 /.local/share/AvaloniaUI/BuildServices
