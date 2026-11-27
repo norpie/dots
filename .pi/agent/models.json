@@ -24,6 +24,19 @@
             "cacheRead": 0,
             "cacheWrite": 0
           }
+        },
+        {
+          "id": "Qwen3.5-9B-Q4_K_M.gguf",
+          "name": "Qwen3.5-9B-Q4_K_M (RPC)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 262144,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
         }
       ]
     },
