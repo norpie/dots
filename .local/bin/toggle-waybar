@@ -6,7 +6,7 @@ FLAG_FILE="/tmp/waybar_hidden"
 if [ -f "$FLAG_FILE" ]; then
     # Waybar is hidden, show it
     rm "$FLAG_FILE"
-    pkill waybar; hyprctl dispatch exec waybar
+    pkill waybar; hyprctl dispatch 'hl.dsp.exec_cmd("waybar")'
 else
     # Waybar is visible, hide it
     touch "$FLAG_FILE"

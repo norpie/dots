@@ -13,22 +13,27 @@ print_help() {
     echo "-d -- decrease brightness by an amount"
 }
 
-max_brightness=$(cat /sys/class/backlight/intel_backlight/max_brightness)
+backlight=$(ls -d /sys/class/backlight/*/ 2>/dev/null | head -1)
+if [ -z "$backlight" ]; then
+    echo "no backlight device" >&2
+    rm ~/.cache/brightness.lock
+    exit 1
+fi
+max_brightness=$(cat "$backlight/max_brightness")
 
 set_brightness() {
-    rounded=$(python -c "print(5 * round($1/5))")
-    float=$(( $rounded.0 / 100 * $max_brightness ))
-    int=${float%.*}
+    rounded=$(( ($1 + 2) / 5 * 5 ))
+    int=$(( rounded * max_brightness / 100 ))
     # Cap int to >0
     if [ $int -lt 1 ]; then
         int=1
     fi
-    echo $int | sudo tee -a /sys/class/backlight/*/brightness >/dev/null
+    echo $int | sudo tee "$backlight/brightness" >/dev/null
 }
 
 get_brightness() {
-    brightness_abs=$(cat /sys/class/backlight/*/brightness)
-    echo $(python -c "print(round($brightness_abs * 100 / $max_brightness))")
+    brightness_abs=$(cat "$backlight/brightness")
+    echo $(( (brightness_abs * 100 + max_brightness / 2) / max_brightness ))
 }
 
 increase_brightness() {

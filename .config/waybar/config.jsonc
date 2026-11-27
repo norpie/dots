@@ -104,8 +104,8 @@
         "active-only": false,
         "on-click": "activate",
         "disable-scroll": false,
-        "on-scroll-up": "hyprctl dispatch split:workspace r+1",
-        "on-scroll-down": "hyprctl dispatch split:workspace r-1",
+        "on-scroll-up": "hyprctl dispatch 'require(\"hyprsplit\").dsp.focus({ workspace = \"r+1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'require(\"hyprsplit\").dsp.focus({ workspace = \"r-1\" })'",
         "persistent-workspaces": {}
     },
     "hyprland/window": {
@@ -275,7 +275,7 @@
         "format": "{icon} {volume}%",
         "format-muted": "󰝞 {volume}%",
         "format-icons": ["󰕿", "󰖀", "󰕾"],
-        "on-click": "hyprctl dispatch exec \"[float; size 800 600; center] pavucontrol\""
+        "on-click": "hyprctl dispatch 'hl.dsp.exec_cmd(\"pavucontrol\", { float = true, size = \"800 600\", center = true })'"
     },
     "cpu": {
         "format": " {usage}%",
