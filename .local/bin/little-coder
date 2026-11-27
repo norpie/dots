@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+# Use the locally-cloned little-coder from ~/repos/little-coder.
+# Update after changes with:
+#   cd ~/repos/little-coder && git pull && npm install
+LC_LAUNCHER="$HOME/repos/little-coder/bin/little-coder.mjs"
+LC_CMD="node $LC_LAUNCHER"
+
+# We manage the checkout via git, so skip the launcher's npm-registry
+# update check (which would otherwise suggest `npm install -g little-coder`).
+export LITTLE_CODER_NO_UPDATE_CHECK=1
+
+# Local providers need a dummy API key even though the server ignores it.
+export LLAMACPP_API_KEY="${LLAMACPP_API_KEY:-noop}"
+export OLLAMA_API_KEY="${OLLAMA_API_KEY:-noop}"
+
+# YOLO: don't gate shell commands against the read-only whitelist.
+export LITTLE_CODER_PERMISSION_MODE="${LITTLE_CODER_PERMISSION_MODE:-accept-all}"
+
+# This box is Nix: the cached Playwright Chromium build can't load glib,
+# but the system Chrome can. Playwright 1.60 ignores this env var (only >=1.61
+# honors it), so the real fix is the symlinks:
+#   ~/.cache/ms-playwright/chromium_headless_shell-1223/.../chrome-headless-shell
+#   ~/.cache/ms-playwright/chromium-1223/.../chrome
+# → /run/current-system/sw/bin/google-chrome-stable
+# Keep the export for forward compatibility with newer Playwright.
+export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="${PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH:-/run/current-system/sw/bin/google-chrome-stable}"
+
+exec $LC_CMD "$@"
