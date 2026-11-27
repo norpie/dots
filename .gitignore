@@ -612,3 +612,13 @@ scribe-target
 /.config/trashrc
 /.config/wivrn
 /.hermes
+/.config/LearnHarness
+/.little-coder/checkpoints
+/.local/share/RpfPreview/Indexes
+/.local/share/feral-interactive/AlienIsolation
+/.local/share/leonida-wine
+/.local/share/tandem-wine
+/.local/share/victory-wine
+/.local/share/xcl-wine
+/.local/share/xwin-sdk
+/.pi/agent/little-coder-prompt-history.json
