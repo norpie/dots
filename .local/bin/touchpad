@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+usage() {
+    echo "Usage: $(basename "$0") reset"
+}
+
+case "${1:-}" in
+    reset)
+        if [[ $# -ne 1 ]]; then
+            usage >&2
+            exit 2
+        fi
+        ;;
+    -h|--help|'')
+        usage
+        exit 0
+        ;;
+    *)
+        echo "Unknown command: $1" >&2
+        usage >&2
+        exit 2
+        ;;
+esac
+
+for name_file in /sys/class/input/event*/device/name; do
+    [[ -f $name_file ]] || continue
+    [[ $(< "$name_file") == 'Elan Touchpad' ]] || continue
+
+    device_dir=$(readlink -f "${name_file%/name}/device")
+    driver_dir=$(readlink -f "$device_dir/driver")
+    if [[ -z $driver_dir || ! -e $driver_dir/unbind || ! -e $driver_dir/bind ]]; then
+        echo "Touchpad driver is not bound or cannot be reset" >&2
+        exit 1
+    fi
+
+    device_id=${device_dir##*/}
+    sudo sh -c 'set -e; printf "%s\n" "$1" > "$2/unbind"; printf "%s\n" "$1" > "$2/bind"' sh "$device_id" "$driver_dir"
+    echo "Reset $device_id via ${driver_dir##*/}"
+    exit 0
+done
+
+echo "Elan Touchpad not found" >&2
+exit 1
