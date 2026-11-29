@@ -11,6 +11,7 @@
         "hyprland/workspaces"
     ],
     "modules-right": [
+        "custom/claude",
         "custom/bt-headphones",
         "custom/bt-keyboards",
         "custom/bt-speakers",
@@ -167,6 +168,12 @@
             "warning": 30,
             "critical": 15
         }
+    },
+    "custom/claude": {
+        "exec": "claude-usage waybar",
+        "return-type": "json",
+        "interval": 30,
+        "tooltip": true
     },
     "custom/bt-headphones": {
         "exec": "st-bluetooth headphones",
