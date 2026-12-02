@@ -173,7 +173,8 @@
         "exec": "claude-usage waybar",
         "return-type": "json",
         "interval": 30,
-        "tooltip": true
+        "tooltip": true,
+        "on-click": "claude-usage-app --toggle"
     },
     "custom/bt-headphones": {
         "exec": "st-bluetooth headphones",
