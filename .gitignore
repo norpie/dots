@@ -623,3 +623,9 @@ scribe-target
 /.local/share/xwin-sdk
 /.pi/agent/little-coder-prompt-history.json
 /.config/Moonlight Game Streaming Project
+/.config/claude-notify
+/.config/gtk-3.0
+/.config/gtk-4.0
+/.gtkrc-2.0
+/.local/share/claude-usage
+/.local/bin/dc-forums
