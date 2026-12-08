@@ -629,3 +629,9 @@ scribe-target
 /.gtkrc-2.0
 /.local/share/claude-usage
 /.local/bin/dc-forums
+/.config/claude-hub
+/.config/librewolf/librewolf
+/.config/opencode
+/.config/ssh/archived-identities
+/.local/share/claude-app
+/.local/share/claude-tui/hubs
