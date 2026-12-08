@@ -32,31 +32,31 @@
         "format-window-separator": " | ",
         "window-rewrite-default": "",
         "window-rewrite": {
-            "class<firefox>": "",                          // General Firefox
+            "class<firefox|librewolf>": "",                          // General browser
 
             // Search
-            "class<firefox> title<.*google.*>": "",        // Firefox - Google
+            "class<firefox|librewolf> title<.*google.*>": "",        // Browser - Google
 
             // Repositories
-            "class<firefox> title<.*github.*>": "",        // Firefox - GitHub
-            "class<firefox> title<.*gitlab.*>": "",        // Firefox - GitLab
+            "class<firefox|librewolf> title<.*github.*>": "",        // Browser - GitHub
+            "class<firefox|librewolf> title<.*gitlab.*>": "",        // Browser - GitLab
 
             // Development
-            "class<firefox> title<.*stackoverflow.*>": "", // Firefox - Stack Overflow
-            "class<firefox> title<.*stackexchange.*>": "", // Firefox - Stack Exchange
+            "class<firefox|librewolf> title<.*stackoverflow.*>": "", // Browser - Stack Overflow
+            "class<firefox|librewolf> title<.*stackexchange.*>": "", // Browser - Stack Exchange
 
             // Social Media
-            "class<firefox> title<.*linkedin.*>": "",      // Firefox - LinkedIn
-            "class<firefox> title<.*reddit.*>": "",        // Firefox - Reddit
-            "class<firefox> title<.*twitter.*>": "",       // Firefox - Twitter
-            "class<firefox> title<.*facebook.*>": "",      // Firefox - Facebook
-            "class<firefox> title<.*instagram.*>": "",     // Firefox - Instagram
+            "class<firefox|librewolf> title<.*linkedin.*>": "",      // Browser - LinkedIn
+            "class<firefox|librewolf> title<.*reddit.*>": "",        // Browser - Reddit
+            "class<firefox|librewolf> title<.*twitter.*>": "",       // Browser - Twitter
+            "class<firefox|librewolf> title<.*facebook.*>": "",      // Browser - Facebook
+            "class<firefox|librewolf> title<.*instagram.*>": "",     // Browser - Instagram
 
             // Media
-            "class<firefox> title<.*youtube.*>": "",       // Firefox - YouTube
-            "class<firefox> title<.*twitch.*>": "",        // Firefox - Twitch
+            "class<firefox|librewolf> title<.*youtube.*>": "",       // Browser - YouTube
+            "class<firefox|librewolf> title<.*twitch.*>": "",        // Browser - Twitch
 
-            "title<.*plex.*>": "󰚺",          // Plex - Firefox and Standalone
+            "title<.*plex.*>": "󰚺",          // Plex - browser and standalone
 
             "alacritty": "",                           // Terminal
             "Discord": "",                             // Discord
