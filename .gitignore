@@ -635,3 +635,10 @@ scribe-target
 /.config/ssh/archived-identities
 /.local/share/claude-app
 /.local/share/claude-tui/hubs
+/.agents/skills/reverse-engineer-anything
+/.config/ky-auth
+/.config/kyce
+/.local/share/kyce-trial
+/.local/share/local.claude.app
+/.local/share/systemd/timers
+/.migatesession/18n_bbs_global
