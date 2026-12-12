@@ -13,10 +13,27 @@
       },
       "models": [
         {
+          "id": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "name": "Qwen4-35B-A3B-UD-IQ4_XS (RPC)",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 131072,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        },
+        {
           "id": "Qwen3.8-27B-Q4_K_M.gguf",
           "name": "Qwen3.8-27B-Q4_K_M (RPC)",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 131072,
           "cost": {
             "input": 0,
@@ -29,7 +46,9 @@
           "id": "Qwen3.5-9B-Q4_K_M.gguf",
           "name": "Qwen3.5-9B-Q4_K_M (RPC)",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 262144,
           "cost": {
             "input": 0,
@@ -56,7 +75,9 @@
           "id": "Qwen3.8-27B-Q4_K_M.gguf",
           "name": "Qwen3.8-27B-Q4_K_M (llama-server)",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 131072,
           "cost": {
             "input": 0,
@@ -83,7 +104,9 @@
           "id": "qwen3.6:27b",
           "name": "Qwen 3.6 27B",
           "reasoning": true,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "contextWindow": 131072,
           "cost": {
             "input": 0,
@@ -94,7 +117,6 @@
         }
       ]
     },
-
     "deepseek": {
       "baseUrl": "https://api.deepseek.com",
       "api": "openai-completions",
@@ -105,9 +127,17 @@
           "name": "DeepSeek V4 Pro",
           "contextWindow": 1000000,
           "maxTokens": 384000,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "reasoning": true,
-          "thinkingLevelMap": { "minimal": null, "low": null, "medium": null, "high": "high", "xhigh": "max" },
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": "high",
+            "xhigh": "max"
+          },
           "cost": {
             "input": 1.74,
             "output": 3.48,
@@ -131,9 +161,17 @@
           "name": "DeepSeek V4 Flash",
           "contextWindow": 1000000,
           "maxTokens": 384000,
-          "input": ["text"],
+          "input": [
+            "text"
+          ],
           "reasoning": true,
-          "thinkingLevelMap": { "minimal": null, "low": null, "medium": null, "high": "high", "xhigh": "max" },
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": "high",
+            "xhigh": "max"
+          },
           "cost": {
             "input": 0.14,
             "output": 0.28,

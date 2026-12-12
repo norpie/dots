@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "rea": {
+      "type": "stdio",
+      "command": "/run/current-system/sw/bin/node",
+      "args": [
+        "/home/norpie/.cache/npm/_npx/9b9809298fe40d2c/node_modules/.bin/rea",
+        "mcp"
+      ],
+      "env": {
+        "JAVA_HOME": "/usr/lib/jvm/default"
+      }
+    }
+  }
+}

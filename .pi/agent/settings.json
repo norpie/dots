@@ -1,19 +1,18 @@
 {
-  "lastChangelogVersion": "1.4.0",
+  "lastChangelogVersion": "0.83.0",
   "packages": [
     "git:github.com/patlux/pi-chatgpt-limit"
   ],
-  "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-5.6-sol",
-  "hideThinkingBlock": false,
-  "defaultThinkingLevel": "high",
+  "defaultProvider": "llamacpp",
+  "defaultModel": "/models/UD-IQ4_XS-abliterated/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
+  "hideThinkingBlock": true,
+  "defaultThinkingLevel": "low",
   "theme": "catppuccin-mocha",
   "quietStartup": true,
   "steeringMode": "all",
   "followUpMode": "all",
   "enabledModels": [
-    "llama-server-rpc/Qwen3.8-27B-Q4_K_M.gguf",
-    "llama-server-rpc/Qwen3.5-9B-Q4_K_M.gguf"
+    "llamacpp//models/UD-IQ4_XS-abliterated/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf"
   ],
   "compaction": {
     "enabled": true
