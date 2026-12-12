@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: cleanup <subcommand>
+
+Subcommands:
+  docker    Docker cleanup (build cache, all unused images including
+            locally built ones, stopped containers, unused networks).
+            Volumes are never touched.
+EOF
+}
+
+docker_cleanup() {
+    if ! command -v docker >/dev/null 2>&1; then
+        echo "error: docker not found in PATH" >&2
+        exit 1
+    fi
+
+    echo "=== Disk usage before ==="
+    docker system df || true
+    echo
+
+    echo "--- Removing build cache ---"
+    docker builder prune -f
+
+    echo "--- Removing unused images (incl. locally built) ---"
+    docker image prune -a -f
+
+    echo "--- Removing stopped containers ---"
+    docker container prune -f
+
+    echo "--- Removing unused networks ---"
+    docker network prune -f
+
+    echo
+    echo "=== Disk usage after ==="
+    docker system df || true
+}
+
+case "${1:-}" in
+    docker) docker_cleanup ;;
+    -h|--help|help|"") usage ;;
+    *) echo "error: unknown subcommand '$1'" >&2; usage >&2; exit 1 ;;
+esac
