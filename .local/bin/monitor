@@ -122,7 +122,6 @@ if [[ $1 == "layout" ]]; then
             ;;
         "laptop")
             hyprctl eval 'hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1 })'
-            hyprctl eval 'hl.monitor({ output = "DP-1", mode = "1920x1080@60", position = "1920x0", scale = 1 })'
             hyprctl eval 'hl.monitor({ output = "HDMI-A-1", disabled = true })'
             echo "Set laptop layout"
             ;;
