@@ -37,11 +37,7 @@ Host *.onion
     ProxyCommand connect -S localhost:9050 %h %p
 
 Host *
-    StrictHostKeyChecking no
     UserKnownHostsFile ~/.config/ssh/known_hosts
     ConnectTimeout 10
 
 Include ~/persist/ssh/config
-
-# Kex and host key preferences managed by NixOS (hosts/common/optional/services/ssh.nix)
-Include /etc/ssh/ssh_config
