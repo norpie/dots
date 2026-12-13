@@ -2,7 +2,7 @@
   "providers": {
     "llamacpp": {
       "api": "openai-completions",
-      "baseUrl": "http://127.0.0.1:5005/v1",
+      "baseUrl": "http://jupiter.local:5005/v1",
       "apiKey": "noop",
       "default": "/models/UD-IQ4_XS-abliterated/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
       "models": [
