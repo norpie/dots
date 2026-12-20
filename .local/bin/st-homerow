@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#
+# Homerow mods state for waybar, read from kanata's TCP server
+# (hosts/common/optional/homerow-mods.nix in the nix repo).
+# Prints nothing visible on hosts without kanata, so waybar hides the module.
+#
+
+port=7070
+
+emit() {
+    case $1 in
+        base) echo '{"text":"󰌌 HRM","class":"on","tooltip":"Homerow mods on (Home+Insert toggles)"}' ;;
+        *) echo '{"text":"󰌐 HRM","class":"off","tooltip":"Homerow mods off (Home+Insert toggles)"}' ;;
+    esac
+}
+
+while true; do
+    if { exec 3<>"/dev/tcp/127.0.0.1/$port"; } 2>/dev/null; then
+        echo '{"RequestCurrentLayerName":{}}' >&3
+        jq -r --unbuffered '.LayerChange.new // .CurrentLayerName.name // empty' <&3 |
+            while read -r layer; do emit "$layer"; done
+        exec 3<&-
+    fi
+    echo '{"text":""}'
+    sleep 5
+done

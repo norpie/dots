@@ -23,6 +23,7 @@
         "memory",
         "cpu",
         "backlight",
+        "custom/homerow",
         "custom/mouse-battery",
         "custom/headset-battery",
         "battery",
@@ -267,6 +268,11 @@
         "exec": "st-gpu",
         "return-type": "json",
         "interval": 5,
+        "tooltip": true
+    },
+    "custom/homerow": {
+        "exec": "st-homerow",
+        "return-type": "json",
         "tooltip": true
     },
     "custom/mouse-battery": {
