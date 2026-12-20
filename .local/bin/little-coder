@@ -23,9 +23,12 @@ export LITTLE_CODER_SUBCODER_CONCURRENCY="${LITTLE_CODER_SUBCODER_CONCURRENCY:-4
 # This box is Nix: the cached Playwright Chromium build can't load glib,
 # but the system Chrome can. Playwright 1.60 ignores this env var (only >=1.61
 # honors it), so the real fix is the symlinks:
-#   ~/.cache/ms-playwright/chromium_headless_shell-1223/.../chrome-headless-shell
-#   ~/.cache/ms-playwright/chromium-1223/.../chrome
+#   ~/.cache/ms-playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell
+#   ~/.cache/ms-playwright/chromium-1223/chrome-linux64/chrome
 # → /run/current-system/sw/bin/google-chrome-stable
+# The cache dir can vanish (or `npx playwright install` can drop real binaries
+# that die on glib into it); if browser tests fail with a glib/launch error,
+# re-point both executables at the symlink above.
 # Keep the export for forward compatibility with newer Playwright.
 export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="${PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH:-/run/current-system/sw/bin/google-chrome-stable}"
 
