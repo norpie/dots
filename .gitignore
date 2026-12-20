@@ -642,3 +642,9 @@ scribe-target
 /.local/share/local.claude.app
 /.local/share/systemd/timers
 /.migatesession/18n_bbs_global
+/.config/image-editor
+/.local/share/image-editor
+/.local/share/media
+/.local/share/pnpm/store/v11
+/.local/share/pnpm/store/v11
+/.local/share/zoxide/db.txt
