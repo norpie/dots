@@ -1,12 +1,12 @@
 {
-  "lastChangelogVersion": "0.83.0",
+  "lastChangelogVersion": "1.10.0",
   "packages": [
     "git:github.com/patlux/pi-chatgpt-limit"
   ],
   "defaultProvider": "llamacpp",
   "defaultModel": "/models/UD-IQ4_XS-abliterated/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
   "hideThinkingBlock": true,
-  "defaultThinkingLevel": "low",
+  "defaultThinkingLevel": "high",
   "theme": "catppuccin-mocha",
   "quietStartup": true,
   "steeringMode": "all",
