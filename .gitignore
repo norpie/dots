@@ -648,3 +648,5 @@ scribe-target
 /.local/share/pnpm/store/v11
 /.local/share/pnpm/store/v11
 /.local/share/zoxide/db.txt
+/.cmake
+/.local/share/pipx
