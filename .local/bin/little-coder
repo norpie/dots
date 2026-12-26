@@ -17,6 +17,9 @@ export OLLAMA_API_KEY="${OLLAMA_API_KEY:-noop}"
 # YOLO: don't gate shell commands against the read-only whitelist.
 export LITTLE_CODER_PERMISSION_MODE="${LITTLE_CODER_PERMISSION_MODE:-accept-all}"
 
+# Sub-coders share the inference engine through its queue; upstream's default is one at a time.
+export LITTLE_CODER_SUBCODER_CONCURRENCY="${LITTLE_CODER_SUBCODER_CONCURRENCY:-4}"
+
 # This box is Nix: the cached Playwright Chromium build can't load glib,
 # but the system Chrome can. Playwright 1.60 ignores this env var (only >=1.61
 # honors it), so the real fix is the symlinks:
