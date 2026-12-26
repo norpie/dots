@@ -650,3 +650,6 @@ scribe-target
 /.local/share/zoxide/db.txt
 /.cmake
 /.local/share/pipx
+/.local/share/coexist
+/.local/share/hearth-signing
+/ssd
