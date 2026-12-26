@@ -1,5 +1,4 @@
 Host jupiter
-    HostName jupiter.local
     User norpie
 Host jupiter.vpn
     HostName jupiter.vpn
@@ -13,7 +12,6 @@ Host venus.vpn
     User norpie
 
 Host mars
-    HostName mars.local
     User norpie
 Host mars.vpn
     HostName mars.vpn
