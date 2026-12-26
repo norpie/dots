@@ -12,7 +12,8 @@
   "steeringMode": "all",
   "followUpMode": "all",
   "enabledModels": [
-    "llamacpp//models/UD-IQ4_XS-abliterated/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf"
+    "llamacpp//models/UD-IQ4_XS-abliterated/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
+    "llamacpp//home/norpie/persist/ai/text-models/full/gemma-4-26B-A4B-qat-heretic-v2/gemma-4-26B-A4B-it-Q4_0-uncensored-heretic-v2-Q4_0.gguf"
   ],
   "compaction": {
     "enabled": true
