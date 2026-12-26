@@ -653,3 +653,4 @@ scribe-target
 /.local/share/coexist
 /.local/share/hearth-signing
 /ssd
+/.local/share/kotlin
