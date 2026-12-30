@@ -35,6 +35,8 @@ Host *.onion
     ProxyCommand connect -S localhost:9050 %h %p
 
 Host *
+    IdentityFile ~/.config/ssh/identities/norpie
+    IdentityFile ~/.config/ssh/identities/norpie-pq
     UserKnownHostsFile /home/norpie/.config/ssh/known_hosts
     ConnectTimeout 10
 
