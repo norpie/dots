@@ -6,7 +6,8 @@
 # through them randomly if the user selected a directory
 
 WALLPAPERS=~/.config/wallpapers/selection/
-HYPRPAPER_CONFIG=~/.config/hypr/hyprpaper.conf
+# hyprpaper.conf and hyprlock.conf both load this link.
+CURRENT_WALLPAPER=~/.cache/wallpaper
 
 function print_help() {
     echo "Usage: wallpaper [OPTION] [PATH]"
@@ -43,10 +44,19 @@ function check_hyprpaper() {
     if ! command -v hyprctl >/dev/null 2>&1; then
         error_exit "hyprctl not found. Make sure Hyprland is running."
     fi
-    
-    if ! pgrep -x hyprpaper >/dev/null; then
-        error_exit "hyprpaper is not running. Please start hyprpaper first."
-    fi
+
+    # At login, hyprpaper may still be starting.
+    for _ in {1..25}; do
+        hyprctl hyprpaper listactive >/dev/null 2>&1 && return
+        sleep 0.2
+    done
+    error_exit "hyprpaper is not running. Please start hyprpaper first."
+}
+
+function find_images() {
+    local dir="$1"
+    shift
+    find "$dir" "$@" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.bmp" \) 2>/dev/null
 }
 
 function get_absolute_path() {
@@ -71,30 +81,21 @@ function validate_image() {
     # Check if it's a supported image format
     local ext="${abs_path##*.}"
     case "${ext,,}" in
-        jpg|jpeg|png|webp|bmp|gif)
+        jpg|jpeg|png|webp|bmp)
             ;;
         *)
             error_exit "Unsupported image format: $ext"
             ;;
     esac
     
-    echo "$abs_path"
+    realpath "$abs_path"
 }
 
 function save_wallpaper_cache() {
     local wallpaper_path="$1"
-    local cache_file="$HOME/.cache/wallpaper"
 
-    # Remove old symlink if it exists
-    if [[ -L "$cache_file" ]] || [[ -f "$cache_file" ]]; then
-        rm -f "$cache_file"
-    fi
-
-    # Create symlink to current wallpaper
-    ln -s "$wallpaper_path" "$cache_file"
-
-    if [[ $? -eq 0 ]]; then
-        echo "Saved wallpaper to cache: $cache_file -> $wallpaper_path"
+    if ln -sfn "$wallpaper_path" "$CURRENT_WALLPAPER"; then
+        echo "Saved wallpaper to cache: $CURRENT_WALLPAPER -> $wallpaper_path"
     else
         echo "Warning: Failed to save wallpaper cache" >&2
     fi
@@ -103,23 +104,15 @@ function save_wallpaper_cache() {
 function set_wallpaper() {
     local image_path="$1"
     local monitor="${2:-}"
+    local abs_path
     
     echo "Setting wallpaper: $image_path"
     
-    # Validate the image
-    local abs_path=$(validate_image "$image_path")
+    abs_path=$(validate_image "$image_path") || exit 1
     
-    # Check hyprpaper status
     check_hyprpaper
     
-    echo "Setting wallpaper on monitors..."
-    if [[ -n "$monitor" ]]; then
-        hyprctl hyprpaper wallpaper "$monitor,$abs_path"
-    else
-        hyprctl hyprpaper wallpaper ",$abs_path"
-    fi
-    
-    if [[ $? -eq 0 ]]; then
+    if hyprctl hyprpaper wallpaper "$monitor,$abs_path"; then
         echo "Wallpaper set successfully!"
         save_wallpaper_cache "$abs_path"
     else
@@ -133,7 +126,7 @@ function list_categories() {
         for dir in "$WALLPAPERS"*/; do
             if [[ -d "$dir" ]]; then
                 local category=$(basename "$dir")
-                local count=$(find "$dir" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.bmp" -o -iname "*.gif" \) | wc -l)
+                local count=$(find_images "$dir" | wc -l)
                 echo "  $category ($count images)"
             fi
         done
@@ -153,10 +146,10 @@ function get_random_wallpaper() {
         fi
     fi
     
-    # Find all image files
-    local images=($(find "$search_dir" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.bmp" -o -iname "*.gif" \) 2>/dev/null))
+    local image
+    image=$(find_images "$search_dir" | shuf -n 1)
     
-    if [[ ${#images[@]} -eq 0 ]]; then
+    if [[ -z "$image" ]]; then
         if [[ -n "$category" ]]; then
             error_exit "No images found in category: $category"
         else
@@ -164,21 +157,25 @@ function get_random_wallpaper() {
         fi
     fi
     
-    # Select random image
-    local random_index=$((RANDOM % ${#images[@]}))
-    echo "${images[$random_index]}"
+    echo "$image"
+}
+
+function set_random_wallpaper() {
+    local image
+    image=$(get_random_wallpaper "${1:-}") || exit 1
+    set_wallpaper "$image"
 }
 
 function show_menu() {
     if command -v fzf-img >/dev/null 2>&1; then
-        local selected_image=$(find "$WALLPAPERS" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.bmp" -o -iname "*.gif" \) | fzf-img)
+        local selected_image=$(find_images "$WALLPAPERS" | fzf-img)
         if [[ -n "$selected_image" ]]; then
             set_wallpaper "$selected_image"
         else
             echo "No wallpaper selected."
         fi
     elif command -v fzf >/dev/null 2>&1; then
-        local selected_image=$(find "$WALLPAPERS" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.bmp" -o -iname "*.gif" \) | fzf --preview 'echo {}' --preview-window=down:1)
+        local selected_image=$(find_images "$WALLPAPERS" | fzf --preview 'echo {}' --preview-window=down:1)
         if [[ -n "$selected_image" ]]; then
             set_wallpaper "$selected_image"
         else
@@ -200,55 +197,16 @@ function set_default_wallpaper() {
         set_wallpaper "$default_wallpaper"
     else
         # Fallback to any available wallpaper
-        local random_wallpaper=$(get_random_wallpaper)
-        set_wallpaper "$random_wallpaper"
+        set_random_wallpaper
     fi
 }
 
 function restore_wallpaper() {
-    local cache_file="$HOME/.cache/wallpaper"
-
-    # Check if cache file exists and is a symlink
-    if [[ -L "$cache_file" ]]; then
-        local wallpaper_path=$(readlink -f "$cache_file")
-
-        if [[ -f "$wallpaper_path" ]]; then
-            echo "Restoring wallpaper from cache: $wallpaper_path"
-            set_wallpaper "$wallpaper_path"
-        else
-            echo "Cached wallpaper no longer exists: $wallpaper_path"
-            echo "Falling back to default wallpaper"
-            set_default_wallpaper
-        fi
+    if [[ -f "$CURRENT_WALLPAPER" ]]; then
+        set_wallpaper "$(realpath "$CURRENT_WALLPAPER")"
     else
-        echo "No cached wallpaper found. Setting default wallpaper."
+        echo "No usable cached wallpaper found. Setting default wallpaper."
         set_default_wallpaper
-    fi
-}
-
-function set_wallpaper_no_cache() {
-    local image_path="$1"
-    local monitor="${2:-}"
-
-    echo "Setting wallpaper: $image_path"
-
-    # Validate the image
-    local abs_path=$(validate_image "$image_path")
-
-    # Check hyprpaper status
-    check_hyprpaper
-
-    if [[ -n "$monitor" ]]; then
-        hyprctl hyprpaper wallpaper "$monitor,$abs_path" >/dev/null
-    else
-        hyprctl hyprpaper wallpaper ",$abs_path" >/dev/null
-    fi
-
-    if [[ $? -eq 0 ]]; then
-        echo "Wallpaper set: $(basename "$abs_path")"
-    else
-        echo "Failed to set wallpaper via IPC" >&2
-        return 1
     fi
 }
 
@@ -273,21 +231,14 @@ function cycle_wallpapers() {
     echo ""
 
     while true; do
-        # Find direct child images only (maxdepth 1)
-        local images=()
-        while IFS= read -r -d '' file; do
-            images+=("$file")
-        done < <(find "$abs_dir" -maxdepth 1 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" -o -iname "*.bmp" -o -iname "*.gif" \) -print0 2>/dev/null)
+        local selected
+        selected=$(find_images "$abs_dir" -maxdepth 1 | shuf -n 1)
 
-        if [[ ${#images[@]} -eq 0 ]]; then
+        if [[ -z "$selected" ]]; then
             error_exit "No supported images found in: $abs_dir"
         fi
 
-        # Select random image
-        local random_index=$((RANDOM % ${#images[@]}))
-        local selected="${images[$random_index]}"
-
-        set_wallpaper_no_cache "$selected"
+        (set_wallpaper "$selected")
 
         sleep "$duration"
     done
@@ -302,9 +253,7 @@ case "${1:-}" in
         list_categories
         ;;
     --random|-r)
-        local category="${2:-}"
-        local random_wallpaper=$(get_random_wallpaper "$category")
-        set_wallpaper "$random_wallpaper"
+        set_random_wallpaper "${2:-}"
         ;;
     --set|-s)
         if [[ -z "$2" ]]; then
