@@ -1,3 +1,4 @@
 *~
 
+.syncthing.*.tmp
 **/.claude/settings.local.json
