@@ -654,3 +654,6 @@ scribe-target
 /.local/share/hearth-signing
 /ssd
 /.local/share/kotlin
+/.config/horizon-launcher-location
+/.local/share/horizon
+/.local/share/horizon-launcher
