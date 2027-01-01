@@ -22,7 +22,7 @@
         "custom/gpu",
         "memory",
         "cpu",
-        "backlight",
+        "custom/desktop-brightness",
         "custom/homerow",
         "custom/mouse-battery",
         "custom/headset-battery",
@@ -212,6 +212,15 @@
     "backlight": {
         "format": "{icon} {percent}%",
         "format-icons": ["󰃞", "󰃟", "󰃠"]
+    },
+    "custom/desktop-brightness": {
+        "exec-if": "test \"$(hostname -s)\" = jupiter",
+        "exec": "monitor brightness get",
+        "interval": 1,
+        "format": "󰃠 {}%",
+        "tooltip-format": "Scroll to adjust brightness",
+        "on-scroll-up": "monitor brightness up",
+        "on-scroll-down": "monitor brightness down"
     },
     "group/group-power": {
         "orientation": "inherit",

@@ -59,7 +59,7 @@ window#waybar.empty #window {
     color: #a6e3a1;
 }
 
-#clock, #pulseaudio, #mpris, #bluetooth, #battery, #backlight, #custom-power, #custom-lock, #idle_inhibitor, #custom-monitor-off, #custom-reboot, #custom-mouse-battery, #custom-headset-battery, #custom-gpu, #custom-ethernet, #wireplumber, #network, #memory, #cpu, #custom-bt-headphones, #custom-bt-keyboards, #custom-bt-speakers, #custom-bt-drawing, #custom-bt-controller, #custom-homerow {
+#clock, #pulseaudio, #mpris, #bluetooth, #battery, #backlight, #custom-desktop-brightness, #custom-power, #custom-lock, #idle_inhibitor, #custom-monitor-off, #custom-reboot, #custom-mouse-battery, #custom-headset-battery, #custom-gpu, #custom-ethernet, #wireplumber, #network, #memory, #cpu, #custom-bt-headphones, #custom-bt-keyboards, #custom-bt-speakers, #custom-bt-drawing, #custom-bt-controller, #custom-homerow {
     background-color: transparent;
     background-color: #1e1e2e;
     color: #cdd6f4;
@@ -96,7 +96,7 @@ window#waybar.empty #window {
     color: #1e1e2e;
 }
 
-#backlight {
+#backlight, #custom-desktop-brightness {
     color: #fab387;
 }
 
