@@ -657,3 +657,6 @@ scribe-target
 /.config/horizon-launcher-location
 /.local/share/horizon
 /.local/share/horizon-launcher
+/.config/coexist
+/.config/interco-git
+/.config/interco-session
