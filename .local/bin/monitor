@@ -2,7 +2,7 @@
 
 # Hyprland monitor management script
 
-[[ $# -eq 0 ]] && echo "Usage: $(basename "$0") [blanking off|on]|[off|on]|[brightness 0-1]|[bluelight 0-1]|[state]|[layout desktop|desktop-gaming|laptop|vm|default]" && exit
+[[ $# -eq 0 ]] && echo "Usage: $(basename "$0") [blanking off|on]|[off|on]|[brightness 0-1|up|down|get]|[bluelight 0-1]|[state]|[layout desktop|desktop-gaming|laptop|vm|default]" && exit
 
 if [[ $1 == "blanking" ]]; then
     if [[ $2 == "on" ]]; then
@@ -27,32 +27,70 @@ if [[ $1 == "on" ]]; then
     exit 0
 fi
 
-# $0 brightness $2
+# Report Hyprsunset gamma as a percentage.
+read_brightness() {
+    local gamma
+    gamma=$(hyprctl hyprsunset gamma 2>/dev/null) || return 1
+    [[ $gamma =~ ^[0-9]+([.][0-9]+)?$ ]] || return 1
+    awk -v gamma="$gamma" 'BEGIN { printf "%.0f\n", gamma }'
+}
+
 if [[ $1 == "brightness" ]]; then
-    if [[ -z $2 ]]; then
-        echo "Usage: $(basename "$0") brightness 0-1" >&2
-        exit 1
+    step=0
+    case $2 in
+        get)
+            read_brightness || echo 100
+            exit
+            ;;
+        up|down)
+            step=5
+            [[ $2 == "down" ]] && step=-5
+            ;;
+        "")
+            echo "Usage: $(basename "$0") brightness 0-1|up|down|get" >&2
+            exit 1
+            ;;
+        *)
+            if ! percent=$(awk -v value="$2" 'BEGIN {
+                if (value !~ /^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$/ || value < 0 || value > 1)
+                    exit 1
+                printf "%d", value * 100
+            }'); then
+                echo "brightness must be a number between 0 and 1" >&2
+                exit 1
+            fi
+            ;;
+    esac
+
+    # Multiple bars can send scroll events before the previous adjustment finishes.
+    exec 9>"${XDG_RUNTIME_DIR:-/run/user/$UID}/monitor-brightness-${HYPRLAND_INSTANCE_SIGNATURE:-default}.lock" || exit 1
+    flock -x 9 || exit 1
+    if (( step )); then
+        current=$(read_brightness || echo 100)
+        percent=$((current + step))
+        (( percent < 5 )) && percent=5
+        (( percent > 100 )) && percent=100
     fi
 
-    # Validate input is a number in the 0-1 range
-    if ! awk "BEGIN { exit !($2 >= 0 && $2 <= 1) }" 2>/dev/null; then
-        echo "brightness must be a number between 0 and 1" >&2
-        exit 1
-    fi
-
-    # Convert 0-1 brightness to hyprsunset gamma percentage (0-100)
-    percent=$(awk "BEGIN { printf \"%d\", $2 * 100 }")
-
-    # Set gamma via the running hyprsunset daemon; if it isn't running,
-    # start it with the requested gamma.
-    if hyprctl hyprsunset gamma "$percent" &>/dev/null; then
+    if [[ $(hyprctl hyprsunset gamma "$percent" 2>/dev/null) == "ok" ]]; then
         echo "Set brightness (hyprsunset gamma) to ${percent}%"
-    else
-        hyprsunset -g "$percent" &>/dev/null &
-        disown
-        echo "Started hyprsunset with brightness (gamma) ${percent}%"
+        exit
     fi
-    exit
+
+    # Wait for IPC before releasing the lock so the next scroll can read this level.
+    hyprsunset -g "$percent" 9>&- &>/dev/null &
+    daemon_pid=$!
+    disown
+    for ((attempt = 0; attempt < 20; attempt++)); do
+        if read_brightness >/dev/null; then
+            echo "Started hyprsunset with brightness (gamma) ${percent}%"
+            exit
+        fi
+        kill -0 "$daemon_pid" 2>/dev/null || break
+        sleep 0.05
+    done
+    echo "Could not set brightness: Hyprsunset IPC is unavailable" >&2
+    exit 1
 fi
 
 # $0 bluelight $2
@@ -156,4 +194,4 @@ if [[ $1 == "layout" ]]; then
 fi
 
 echo "Unknown command: $1"
-echo "Usage: $(basename "$0") [blanking off|on]|[off|on]|[brightness 0-1]|[bluelight 0-1]|[state]|[layout desktop|desktop-gaming|laptop|vm|default]"
+echo "Usage: $(basename "$0") [blanking off|on]|[off|on]|[brightness 0-1|up|down|get]|[bluelight 0-1]|[state]|[layout desktop|desktop-gaming|laptop|vm|default]"
